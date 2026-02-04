@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fleece and fins | ひつじとくじら</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,700;1,400&family=Zen+Old+Mincho:wght@400;700&family=Montserrat:wght@200;400&display=swap" rel="stylesheet">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #fdfcf8;
+            --text-main: #2c3e50;
+            --accent-blue: #a8dadc;
+            --accent-warm: #e9c46a;
+            --soft-gray: #f1f1f1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Zen Old Mincho', serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        /* --- Canvas Background --- */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-family: 'Bodoni Moda', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 0.4em;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+            animation: fadeIn 3s ease-out;
+        }
+
+        section {
+            padding: 8rem 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-label {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            font-weight: 400;
+        }
+
+        /* --- Profile Cards --- */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 2px;
+            border-left: 3px solid var(--accent-blue);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #34495e;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        /* --- Contact --- */
+        .contact-area {
+            text-align: center;
+            background: #fff;
+            padding: 4rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        }
+
+        .btn-contact {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 1rem 3rem;
+            background-color: var(--text-main);
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 0.2em;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-contact:hover {
+            background-color: var(--accent-blue);
+            color: var(--text-main);
+        }
+
+        footer {
+            padding: 4rem 0;
+            text-align: center;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            color: #999;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            h2 { font-size: 1.8rem; }
+            .hero-title { font-size: 3.5rem; }
+            .contact-area { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <header>
+        <h1 class="hero-title">fleece and fins</h1>
+        <p class="hero-subtitle">ひつじとくじら</p>
+    </header>
+
+    <div class="container">
+        
+        <section id="about">
+            <span class="section-label">Philosophy</span>
+            <h2>柔らかな思考と、<br>雄大な視点を。</h2>
+            <p>
+                「fleece」は羊の毛、温もりと安らぎを。 「fins」は鯨の鰭、未知なる海をゆく強さを。<br>
+                相反する二つの要素を併せ持ち、日常に小さな驚きと深い癒しを届けることをモットーとしています。
+            </p>
+        </section>
+
+        <section id="inspiration">
+            <span class="section-label">Inspiration Source</span>
+            <h2>心地よい、3つのエッセンス。</h2>
+            <div class="profile-grid">
+                <div class="card">
+                    <h3>世界遺産巡り</h3>
+                    <p>歴史が紡いできた壮大な物語に触れること。それは、新しいアイデアを生むための最も純粋なインスピレーションの源です。</p>
+                </div>
+                <div class="card">
+                    <h3>めんだこ</h3>
+                    <p>深海に潜む愛らしいフォルム。日々の忙しさの中で、ふとした瞬間に心を緩めてくれる、かけがえのない癒しです。</p>
+                </div>
+                <div class="card">
+                    <h3>台湾高山茶</h3>
+                    <p>芳醇な香りと透明感のある味わい。ストレスを解き放ち、思考をクリアにするための大切な儀式です。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="contact-area">
+                <span class="section-label">Connect</span>
+                <h2>お仕事やコラボレーションのご相談。</h2>
+                <p>新しい物語を一緒に作れることを楽しみにしています。</p>
+                <a href="https://script.google.com/macros/s/AKfycbzOFzGucdvRNpXqRd-CYwhXZPZJNago0tX-TfOKI557FtEV63anj_93gGhD6YwVEUAiPA/exec" class="btn-contact">MESSAGE ME</a>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; <script>document.write(new Date().getFullYear())</script> fleece and fins. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- Three.js Background Animation ---
+        let scene, camera, renderer, particles;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Create particles (Representing both wool-like softness and sea foam)
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            for (let i = 0; i < 5000; i++) {
+                vertices.push(
+                    Math.random() * 20 - 10,
+                    Math.random() * 20 - 10,
+                    Math.random() * 20 - 10
+                );
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+
+            const material = new THREE.PointsMaterial({
+                color: 0xa8dadc,
+                size: 0.02,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particles.rotation.y += 0.001;
+            particles.rotation.x += 0.0005;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- Scroll Animation ---
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Start
+        window.onload = initThree;
+    </script>
+</body>
+</html>
